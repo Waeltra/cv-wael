@@ -14,16 +14,22 @@
       if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
     } catch (e) {}
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
+  <!-- Intro : le nom apparaît, puis le rideau se lève (1,2 s, voir style.css) -->
+  <div class="intro" aria-hidden="true"><span>Wael Trabelsi</span></div>
+
   <a class="skip" href="#contenu">Aller au contenu</a>
 
   <header class="topbar">
     <div class="wrap">
-      <a class="brand" href="#accueil">Wael Trabelsi</a>
-      <nav aria-label="Navigation principale">
+      <a class="brand" href="#accueil" aria-label="WT, Wael Trabelsi, haut de page">WT</a>
+      <nav id="menu" aria-label="Navigation principale">
         <a href="#a-propos">À propos</a>
         <a href="#experience">Expérience</a>
         <a href="#formation">Formation</a>
@@ -34,6 +40,7 @@
       <button class="theme" type="button" aria-label="Changer de thème">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
       </button>
+      <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
     </div>
   </header>
 
@@ -177,6 +184,10 @@
       </div>
     </section>
   </main>
+
+  <a class="fab" href="#contact" aria-label="Aller à la section Contact">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </a>
 
   <footer class="wrap">Wael Trabelsi</footer>
 

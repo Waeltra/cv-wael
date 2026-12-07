@@ -38,13 +38,36 @@
     if (active) active.removeAttribute('aria-current');
     if (found) found.setAttribute('aria-current', 'location');
     active = found;
-    // Sur mobile, garde le lien actif visible dans la barre défilante.
-    nav.scrollLeft = found ? found.offsetLeft - nav.offsetLeft - 20 : 0;
   }
   function queue() { if (!pending) { pending = true; requestAnimationFrame(update); } }
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
   update();
+
+  // Menu plein écran (mobile).
+  var burger = document.querySelector('.burger');
+  var behind = document.querySelectorAll('main, .fab, footer');
+  function menu(open) {
+    root.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    behind.forEach(function (el) { el.inert = open; });
+  }
+  function isOpen() { return root.classList.contains('menu-open'); }
+  burger.addEventListener('click', function () {
+    menu(!isOpen());
+    if (isOpen()) links[0].focus({ preventScroll: true });
+  });
+  bar.addEventListener('click', function (e) { if (isOpen() && e.target.closest('a')) menu(false); });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && isOpen()) { menu(false); burger.focus(); }
+  });
+  var wide = matchMedia('(min-width: 861px)');
+  if (wide.addEventListener) wide.addEventListener('change', function () { menu(false); });
+
+  // Intro : retire le rideau une fois levé.
+  var intro = document.querySelector('.intro');
+  intro.addEventListener('animationend', function (e) { if (e.target === intro) intro.remove(); });
 
   // Apparition des sections au défilement.
   if (!('IntersectionObserver' in window)) return;
