@@ -5,13 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wael Trabelsi – Marketing digital et data analytics</title>
   <meta name="description" content="CV de Wael Trabelsi, étudiant en master EMLV / IIM (De Vinci, Paris), à la recherche d'un stage en marketing digital et data analytics.">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
   <script>
-    // Avant l'affichage, pour éviter un flash : signale JS et applique le thème choisi.
+    // Avant l'affichage, pour éviter un flash : signale JS et applique le thème clair s'il a été choisi.
     document.documentElement.classList.add('js');
     try {
-      var theme = localStorage.getItem('theme');
-      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+      if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
     } catch (e) {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -187,6 +186,10 @@
         <figure class="vie-photo">
           <img src="images/vie-02.jpg" width="1800" height="1200" loading="lazy" decoding="async" style="object-position: 41% 50%" alt="Préparatifs en chemise blanche dans un salon lumineux">
           <figcaption>Derniers préparatifs, en chemise blanche</figcaption>
+        </figure>
+        <figure class="vie-photo vie-video">
+          <video src="videos/video-01.mp4" poster="videos/poster-01.jpg" width="720" height="1280" autoplay muted loop playsinline preload="metadata" aria-label="Paris, de nuit, au bord de la Seine"></video>
+          <figcaption>Paris, de nuit, au bord de la Seine</figcaption>
         </figure>
       </div>
     </section>

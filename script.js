@@ -1,23 +1,20 @@
 (function () {
   var root = document.documentElement;
 
-  // Thème : suit le système, sauf si le visiteur choisit l'autre avec le bouton.
+  // Thème : sombre par défaut, version claire au choix du visiteur.
   var button = document.querySelector('.theme');
-  var system = matchMedia('(prefers-color-scheme: dark)');
-  function current() { return root.dataset.theme || (system.matches ? 'dark' : 'light'); }
+  function isLight() { return root.dataset.theme === 'light'; }
   function label() {
-    button.setAttribute('aria-label', current() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre');
+    button.setAttribute('aria-label', isLight() ? 'Passer en mode sombre' : 'Passer en mode clair');
   }
   button.addEventListener('click', function () {
-    var next = current() === 'dark' ? 'light' : 'dark';
-    var auto = next === (system.matches ? 'dark' : 'light');
-    if (auto) delete root.dataset.theme; else root.dataset.theme = next;
+    var light = !isLight();
+    if (light) root.dataset.theme = 'light'; else delete root.dataset.theme;
     try {
-      if (auto) localStorage.removeItem('theme'); else localStorage.setItem('theme', next);
+      if (light) localStorage.setItem('theme', 'light'); else localStorage.removeItem('theme');
     } catch (e) {}
     label();
   });
-  if (system.addEventListener) system.addEventListener('change', label);
   label();
 
   // Barre de navigation : apparence au défilement et lien actif.
@@ -91,11 +88,34 @@
     step.className = 'vie-etape';
     frame.className = 'vie-cadre';
     photo.replaceWith(step);
-    frame.append(photo.querySelector('img'));
+    frame.append(photo.querySelector('img, video'));
     photo.prepend(frame);
     step.append(photo);
     return step;
   });
+  // Vidéos de « Ma vie » : lecture seulement à l'écran, arrêt sur l'affiche si les animations sont réduites.
+  var calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.vie-video video').forEach(function (video) {
+    var visible = false;
+    video.autoplay = false;
+    function sync() {
+      if (visible && !calm.matches) {
+        var started = video.play();
+        if (started) started.catch(function () {}); // lecture refusée : l'affiche reste
+      } else {
+        video.pause();
+        if (calm.matches) video.load(); // revient à l'affiche
+      }
+    }
+    sync();
+    if (calm.addEventListener) calm.addEventListener('change', sync);
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entries) {
+      var now = entries[entries.length - 1].isIntersecting;
+      if (now !== visible) { visible = now; if (!calm.matches) sync(); }
+    }, { threshold: .2 }).observe(video);
+  });
+
   // Repli pour les navigateurs sans animations CSS pilotées par le défilement.
   if (steps.length && 'IntersectionObserver' in window && !CSS.supports('animation-timeline: view()')) {
     var near = new Set(), waiting = false;
