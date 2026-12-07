@@ -135,6 +135,24 @@ h3 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.02em; line-height: 1
 .entry li + li { margin-top: .4rem; }
 .entry li::marker { color: var(--accent); }
 
+/* Vidéo : façade puis iframe, au format 16/9 */
+.video { max-width: 44rem; margin: 1.75rem 0 0; }
+.video-cadre { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+.video-cadre:has(button:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.video button, .video iframe { display: block; width: 100%; height: 100%; padding: 0; border: 0; }
+.video button { position: relative; background: none; cursor: pointer; }
+.video button:focus-visible { outline-offset: -3px; }
+.video img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video svg {
+  position: absolute; inset: 0; margin: auto; width: 4rem; height: 4rem; padding: 1.1rem; border-radius: 16px;
+  background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 22px -8px rgb(0 0 0 / .6);
+}
+.video figcaption { max-width: 62ch; margin-top: .8rem; color: var(--muted); font-size: .95rem; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .video svg { transition: transform .3s var(--ease); }
+  .video button:hover svg { transform: scale(1.08); }
+}
+
 .grid { display: grid; gap: 1.5rem; }
 .two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .row > .two { gap: 2.5rem 3rem; }

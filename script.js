@@ -69,6 +69,21 @@
   var intro = document.querySelector('.intro');
   intro.addEventListener('animationend', function (e) { if (e.target === intro) intro.remove(); });
 
+  // Vidéo : l'iframe YouTube n'est créée qu'au clic sur la façade.
+  document.querySelectorAll('[data-video]').forEach(function (play) {
+    play.addEventListener('click', function () {
+      var frame = document.createElement('iframe');
+      frame.title = play.dataset.titre;
+      frame.loading = 'lazy';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + play.dataset.video + '?autoplay=1';
+      play.replaceWith(frame);
+      frame.focus({ preventScroll: true });
+    });
+  });
+
   // Ma vie : chaque photo reçoit une étape (la piste de défilement) et un cadre.
   // Les effets sont dans style.css, pilotés par --in (dévoilement), --out (départ) et --p (zoom).
   var steps = Array.from(document.querySelectorAll('.vie-photo')).map(function (photo) {
