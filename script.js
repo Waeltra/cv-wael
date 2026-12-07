@@ -69,6 +69,43 @@
   var intro = document.querySelector('.intro');
   intro.addEventListener('animationend', function (e) { if (e.target === intro) intro.remove(); });
 
+  // Ma vie : chaque photo reçoit une étape (la piste de défilement) et un cadre.
+  // Les effets sont dans style.css, pilotés par --in (dévoilement), --out (départ) et --p (zoom).
+  var steps = Array.from(document.querySelectorAll('.vie-photo')).map(function (photo) {
+    var step = document.createElement('div'), frame = document.createElement('div');
+    step.className = 'vie-etape';
+    frame.className = 'vie-cadre';
+    photo.replaceWith(step);
+    frame.append(photo.querySelector('img'));
+    photo.prepend(frame);
+    step.append(photo);
+    return step;
+  });
+  // Repli pour les navigateurs sans animations CSS pilotées par le défilement.
+  if (steps.length && 'IntersectionObserver' in window && !CSS.supports('animation-timeline: view()')) {
+    var near = new Set(), waiting = false;
+    var clamp = function (n) { return Math.min(1, Math.max(0, n)); };
+    var draw = function () {
+      waiting = false;
+      var vh = innerHeight, r = vh * .8; // même durée que --r dans style.css
+      near.forEach(function (step) {
+        var box = step.getBoundingClientRect(), pinned = box.height - vh;
+        var set = function (name, n) { step.style.setProperty(name, clamp(n).toFixed(4)); };
+        set('--in', step === steps[0] ? 1 - box.top / vh : -box.top / r);
+        set('--out', step === steps[steps.length - 1] ? 0 : (-box.top - pinned + r) / r);
+        set('--p', -box.top / pinned);
+      });
+    };
+    var ask = function () { if (!waiting && near.size) { waiting = true; requestAnimationFrame(draw); } };
+    var watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) near.add(e.target); else near.delete(e.target); });
+      ask();
+    }, { rootMargin: '50% 0px' });
+    steps.forEach(function (step) { watcher.observe(step); });
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+  }
+
   // Apparition des sections au défilement.
   if (!('IntersectionObserver' in window)) return;
   var observer = new IntersectionObserver(function (entries) {

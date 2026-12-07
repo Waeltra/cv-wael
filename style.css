@@ -160,6 +160,15 @@ h3 { font-size: 1.5rem; font-weight: 500; letter-spacing: -.02em; line-height: 1
   .card:hover { --edge: var(--accent); box-shadow: var(--shadow); }
 }
 
+/* Ma vie : par défaut, photos simplement empilées (effets plus bas) */
+.vie-titre { padding-bottom: 2.5rem; }
+.vie {
+  display: grid; gap: 2.5rem; max-width: 82rem; margin: 0 auto clamp(5rem, 10vw, 8.5rem); padding-inline: var(--gutter);
+}
+.vie-photo { margin: 0; }
+.vie-photo img { display: block; width: 100%; height: auto; border-radius: 20px; background: var(--line); }
+.vie-photo figcaption { margin-top: .8rem; color: var(--muted); }
+
 /* Contact */
 dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; margin: 2rem 0 2.5rem; }
 dt { color: var(--muted); }
@@ -182,6 +191,8 @@ textarea { resize: vertical; }
 .fab:hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
 
 footer { padding-block: 1.75rem 2.5rem; color: var(--muted); font-size: .9rem; }
+
+@media (max-width: 1020px) { nav { gap: 1.2rem; } .topbar .wrap { gap: 1.2rem; } }
 
 @media (max-width: 860px) {
   .row { grid-template-columns: minmax(0, 1fr); }
@@ -242,6 +253,68 @@ footer { padding-block: 1.75rem 2.5rem; color: var(--muted); font-size: .9rem; }
   .js .hero > :nth-child(3) { animation-delay: .96s; }
   .js .hero > :nth-child(4) { animation-delay: 1.04s; }
 }
+
+/* Ma vie : photos épinglées en plein cadre.
+   Chaque étape (créée par script.js) est une piste haute où la photo reste collée ;
+   les étapes se chevauchent pour que la photo suivante se dévoile sur la précédente. */
+@property --in { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --out { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .vie:has(.vie-etape) { display: block; max-width: none; padding: 0; }
+  .vie-etape {
+    --r: 80vh; /* défilement pour dévoiler une photo */
+    --d: 40vh; /* défilement où elle reste seule */
+    --top: 100%;
+    height: calc(100vh + 2 * var(--r) + var(--d));
+    pointer-events: none;
+  }
+  .vie-etape + .vie-etape { margin-top: calc(-100vh - var(--r)); }
+  .vie-etape:first-child, .vie-etape:last-child { height: calc(100vh + var(--r) + var(--d)); }
+  .vie-etape:only-child { height: calc(100vh + var(--d)); }
+  .vie-etape:first-child { --top: 20%; }
+
+  .vie-etape .vie-photo { position: sticky; top: 0; height: 100vh; overflow: hidden; overflow: clip; perspective: 1200px; }
+  .vie-cadre {
+    --hide: calc(1 - var(--in));
+    height: 100%; overflow: hidden;
+    clip-path: inset(calc(var(--hide) * var(--top)) calc(var(--hide) * 12%) 0 round calc(var(--hide) * 2.5rem + var(--out) * 1.5rem));
+    transform: scale(calc(1 - var(--out) * .07));
+  }
+  .vie-cadre img {
+    height: 100%; border-radius: 0; object-fit: cover; transform-origin: 50% 35%; /* garde les visages sous la barre */
+    transform: translateY(calc((.5 - var(--p)) * 4%)) scale(calc(1.06 + var(--p) * .1));
+  }
+  .vie-etape figcaption {
+    position: absolute; left: var(--gutter); bottom: calc(100vh - 100svh + 1.5rem);
+    max-width: min(30rem, 100% - var(--gutter) - 6rem); margin: 0; padding: .7rem 1.1rem;
+    border-left: 3px solid var(--accent); border-radius: 4px 14px 14px 4px;
+    background: var(--card); color: var(--ink); font-weight: 500; line-height: 1.4;
+    opacity: calc((var(--in) - .55) * 2.5 - var(--out) * 2);
+    transform: translateY(calc((1 - var(--in)) * 6rem - var(--p) * 2.5rem));
+  }
+  /* Inclinaison 3D, sur ordinateur */
+  @media (min-width: 861px) and (hover: hover) {
+    .vie-cadre { transform: rotateX(calc(var(--hide) * 12deg - var(--out) * 6deg)) scale(calc(1 - var(--out) * .07)); }
+  }
+
+  @supports (animation-timeline: view()) {
+    .vie-etape { view-timeline: --vie block; view-timeline-inset: 0px; /* ignore scroll-padding-top */ }
+    .vie-etape .vie-photo {
+      animation: vie-in linear both, vie-out linear both, vie-p linear both;
+      animation-timeline: --vie;
+      animation-range: contain 0% contain var(--r), contain calc(100% - var(--r)) contain 100%, contain 0% contain 100%;
+    }
+    .vie-etape:first-child .vie-photo {
+      animation-range: entry 0% entry 100%, contain calc(100% - var(--r)) contain 100%, contain 0% contain 100%;
+    }
+    .vie-etape:last-child .vie-photo { animation-name: vie-in, none, vie-p; }
+  }
+}
+@keyframes vie-in { from { --in: 0; } to { --in: 1; } }
+@keyframes vie-out { from { --out: 0; } to { --out: 1; } }
+@keyframes vie-p { from { --p: 0; } to { --p: 1; } }
+
 @keyframes rise { from { opacity: 0; translate: 0 22px; } }
 @keyframes curtain { to { transform: translateY(-100%); visibility: hidden; } }
 
